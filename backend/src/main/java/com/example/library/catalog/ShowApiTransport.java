@@ -31,6 +31,7 @@ import io.netty.resolver.AddressResolverGroup;
 import io.netty.resolver.NoopAddressResolverGroup;
 import io.netty.resolver.dns.DnsAddressResolverGroup;
 import io.netty.resolver.dns.DnsNameResolverBuilder;
+import io.netty.resolver.dns.DnsNameResolverChannelStrategy;
 import io.netty.resolver.dns.DnsServerAddressStreamProvider;
 import io.netty.resolver.dns.DnsServerAddressStreamProviders;
 import io.netty.util.concurrent.EventExecutor;
@@ -93,9 +94,14 @@ final class ShowApiTransport implements Transport {
         return dnsResolver(DnsServerAddressStreamProviders.platformDefault());
     }
 
+    /**
+     * One fresh UDP channel per resolution: a long-lived DNS socket can silently stop receiving replies
+     * after a network/VPN change, which made every lookup stall until the backend was restarted.
+     */
     static AddressResolverGroup<InetSocketAddress> dnsResolver(DnsServerAddressStreamProvider nameServers) {
         return new DnsAddressResolverGroup(new DnsNameResolverBuilder().channelType(NioDatagramChannel.class)
-                .socketChannelType(NioSocketChannel.class).queryTimeoutMillis(3000).nameServerProvider(nameServers));
+                .socketChannelType(NioSocketChannel.class).queryTimeoutMillis(3000).nameServerProvider(nameServers)
+                .datagramChannelStrategy(DnsNameResolverChannelStrategy.ChannelPerResolution));
     }
 
     private static SslContext platformTls() {

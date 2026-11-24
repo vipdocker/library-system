@@ -98,7 +98,7 @@ class ShowApiTransportTest {
                 var second = resolver.resolveAll(InetSocketAddress.createUnresolved("second.example.test", 443));
                 assertThat(second.await(8, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
                 assertThat(second.isSuccess()).as("second lookup after the first socket went stale: %s", second.cause()).isTrue();
-                assertThat(second.getNow()).extracting(InetSocketAddress::getHostString).contains("203.0.113.7");
+                assertThat(second.getNow()).extracting(address -> address.getAddress().getHostAddress()).contains("203.0.113.7");
             } finally {
                 group.close();
                 loops.disposeLater().block(Duration.ofSeconds(3));

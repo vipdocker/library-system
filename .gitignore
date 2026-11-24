@@ -25,3 +25,8 @@ coverage/
 .env.local
 
 /bak/
+
+.qoder/repowiki/
+
+docs/architecture/
+docs/verification/
